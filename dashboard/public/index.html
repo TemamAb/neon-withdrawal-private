@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Neon Profit Engine Live Dashboard</title>
+    <meta http-equiv="refresh" content="15">
+    <style>
+        body { font-family: monospace; background: #000; color: #0f0; padding: 20px; }
+        .metric { margin: 10px 0; }
+        .healthy { color: #0f0; }
+        .paused { color: #ff0; }
+    </style>
+</head>
+<body>
+    <h1>Neon Profit Engine - Live Dashboard</h1>
+    
+    <div class="metric">Total Profit: <span id="totalProfit">--</span> ETH</div>
+    <div class="metric">Profit/Hour: <span id="profitPerHour">--</span> ETH</div>
+    <div class="metric">Transfer Status: <span id="transferStatus" class="paused">--</span></div>
+    <div class="metric">System Health: <span id="systemHealth" class="healthy">--</span></div>
+    <div class="metric">Last Update: <span id="timestamp">--</span></div>
+
+    <script>
+    async function updateMetrics() {
+        try {
+            const response = await fetch('/api/live-metrics');
+            const data = await response.json();
+            
+            document.getElementById('totalProfit').textContent = data.totalProfit;
+            document.getElementById('profitPerHour').textContent = data.profitPerHour;
+            document.getElementById('transferStatus').textContent = data.transferStatus;
+            document.getElementById('systemHealth').textContent = data.systemHealth;
+            document.getElementById('timestamp').textContent = new Date(data.timestamp).toLocaleTimeString();
+        } catch (error) {
+            console.error('Failed to update metrics:', error);
+        }
+    }
+
+    // Update every 15 seconds
+    setInterval(updateMetrics, 15000);
+    updateMetrics();
+    </script>
+</body>
+</html>

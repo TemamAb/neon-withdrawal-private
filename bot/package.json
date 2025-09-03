@@ -1,0 +1,11 @@
+{
+  "name": "neon-bot",
+  "version": "1.0.0",
+  "description": "Neon Bot - The Eye and Brain",
+  "main": "captain/index.js",
+  "dependencies": {
+    "web3": "^4.2.0",
+    "axios": "^1.5.0",
+    "dotenv": "^16.3.1"
+  }
+}

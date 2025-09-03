@@ -1,0 +1,15 @@
+version: '3.8'
+services:
+  neon-bot:
+    build: .
+    container_name: neon-phantom-bot
+    env_file: .env
+    volumes:
+      - .:/app
+    restart: unless-stopped
+    networks:
+      - neon-network
+
+networks:
+  neon-network:
+    driver: bridge

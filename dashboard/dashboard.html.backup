@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Wealth Engine Dashboard</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .metric-card {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+        }
+        .metric-card h4 {
+            margin-bottom: 10px;
+            color: #0af;
+            text-shadow: 0 0 5px #0af;
+        }
+        .value {
+            font-weight: bold;
+        }
+        .positive {
+            color: #0f0;
+            text-shadow: 0 0 5px #0f0;
+        }
+        .negative {
+            color: #f00;
+            text-shadow: 0 0 5px #f00;
+        }
+        .flash {
+            animation: flashUpdate 0.5s;
+        }
+        @keyframes flashUpdate {
+            0% { background-color: transparent; }
+            50% { background-color: rgba(0, 255, 0, 0.2); }
+            100% { background-color: transparent; }
+        }
+    </style>
+</head>
+<body>
+    <h1>NEON WEALTH ENGINE | CHIEF ARCHITECT COMMAND CENTER</h1>
+    <div class="dashboard-grid">
+        <!-- Profit Metrics -->
+        <div class="metric-card" id="card-profit">
+            <h4>PROFIT METRICS</h4>
+            <p>Total Balance: <span class="value positive" id="total-balance">59.60 ETH</span></p>
+            <p>Profit/Trade: <span class="value positive" id="profit-per-trade">0.38 ETH</span></p>
+            <p>Trades/Hour: <span class="value positive" id="trades-per-hour">11</span></p>
+            <p>Profit/Hour: <span class="value positive" id="profit-per-hour">4.20 ETH</span></p>
+        </div>
+
+        <!-- Arb Opportunities -->
+        <div class="metric-card" id="card-arb">
+            <h4>ARB OPPORTUNITIES</h4>
+            <p>Detected: <span class="value positive" id="arb-detected">127</span></p>
+            <p>Executed: <span class="value positive" id="arb-executed">119</span></p>
+            <p>Execution Rate: <span class="value positive" id="execution-rate">93.7%</span></p>
+        </div>
+
+        <!-- Chain Metrics -->
+        <div class="metric-card" id="card-chains">
+            <h4>CHAIN METRICS</h4>
+            <p>Ethereum: <span class="value positive" id="chain-eth">45%</span></p>
+            <p>Arbitrum: <span class="value positive" id="chain-arb">25%</span></p>
+            <p>Polygon: <span class="value positive" id="chain-poly">15%</span></p>
+            <p>Solana: <span class="value positive" id="chain-sol">10%</span></p>
+            <p>Base: <span class="value" id="chain-base">5%</span></p>
+            <p>Avalanche: <span class="value" id="chain-avax">0%</span></p>
+        </div>
+
+        <!-- Bot Army Status -->
+        <div class="metric-card" id="card-bots">
+            <h4>BOT ARMY STATUS</h4>
+            <p>Active: <span class="value positive" id="active-bots">12</span> Dormant: <span class="value">0</span></p>
+            <p>Health: <span class="value positive">✅ Optimal</span></p>
+            <p>Uptime: <span class="value positive" id="uptime">99.99%</span></p>
+        </div>
+
+        <!-- Auto Transfer -->
+        <div class="metric-card" id="card-transfer">
+            <h4>AUTO TRANSFER</h4>
+            <p>Total Transferred: <span class="value positive" id="total-transferred">3.65 ETH</span></p>
+            <p>Pattern: <span class="value positive">Randomized</span></p>
+            <p>Last Transfer: <span class="value negative">Paused</span></p>
+        </div>
+
+        <!-- Security Status -->
+        <div class="metric-card" id="card-security">
+            <h4>SECURITY STATUS</h4>
+            <p>MEV Attacks: <span class="value positive" id="mev-attacks">0</span></p>
+            <p>Defended: <span class="value positive" id="defended">12</span></p>
+            <p>Suspicious: <span class="value positive" id="suspicious">0</span></p>
+        </div>
+
+        <!-- Performance -->
+        <div class="metric-card" id="card-performance">
+            <h4>PERFORMANCE</h4>
+            <p>Latency: <span class="value positive" id="latency">89ms</span></p>
+            <p>Success Rate: <span class="value positive" id="success-rate">93.7%</span></p>
+            <p>Gas Efficiency: <span class="value positive" id="gas-efficiency">6.8:1</span></p>
+        </div>
+
+        <!-- Stealth Metrics -->
+        <!-- Stealth Metrics -->
+<div class="metric-card" id="card-stealth">
+    <h4>STEALTH METRICS</h4>
+    <p>Stealth Score: <span class="value positive">100%</span></p>
+    <p>Detection Risk: <span class="value positive">0%</span></p>
+    <p>TX Camouflage: <span class="value positive">100%</span></p>
+</div>
+
+
+
+
+
+
+        
+        
+        
+        <!-- Stealth Advantage -->
+        <div class="metric-card" id="card-advantage">
+            <h4>STEALTH ADVANTAGE</h4>
+            <p>Front-Run Avoided: <span class="value positive" id="front-run-avoided">15</span></p>
+            <p>Slippage Saved: <span class="value positive" id="slippage-saved">2.1 ETH</span></p>
+            <p>Gas Obfuscation: <span class="value positive" id="gas-obfuscation">95%</span></p>
+        </div>
+
+        <!-- Stealth Ops -->
+        <div class="metric-card" id="card-ops">
+            <h4>STEALTH OPS</h4>
+            <p>Mempool Dwell: <span class="value positive" id="mempool-dwell">0ms</span></p>
+            <p>Chain Hopping: <span class="value positive" id="chain-hopping">3</span></p>
+            <p>Stealth Ops: <span class="value positive">ACTIVE</span></p>
+        </div>
+
+        <!-- System Health Summary -->
+        <div class="metric-card" id="card-health">
+            <h4>SYSTEM HEALTH SUMMARY</h4>
+            <p>Status: <span class="value positive">ALL SYSTEMS HEALTHY</span></p>
+            <p>Action: <span class="value positive">NO ACTION REQUIRED</span></p>
+            <p>Recommendation: <span class="value">Continue monitoring</span></p>
+        </div>
+    </div>
+
+    <script>
+        function updateMetrics() {
+            // Example data
+            const data = {
+                totalBalance: "59.60",
+                profitPerTrade: "0.38",
+                tradesPerHour: "11",
+                profitPerHour: "4.20",
+                arbDetected: "127",
+                arbExecuted: "119",
+                executionRate: "93.7",
+                activeBots: "12",
+                uptime: "99.99",
+                totalTransferred: "3.65",
+                mevAttacks: "0",
+                defended: "12",
+                latency: "89",
+                successRate: "93.7",
+                stealthScore: "98.7",
+                detectionRisk: "1.3",
+                txCamouflage: "100",
+                frontRunAvoided: "15",
+                slippageSaved: "2.1",
+                gasObfuscation: "95",
+                mempoolDwell: "0",
+                chainHopping: "3",
+                chainEth: "45",
+                chainArb: "25",
+                chainPoly: "15",
+                chainSol: "10",
+                chainBase: "5",
+                chainAvax: "0"
+            };
+
+            // Update all metrics
+            document.getElementById('total-balance').textContent = data.totalBalance + ' ETH';
+            document.getElementById('profit-per-trade').textContent = data.profitPerTrade + ' ETH';
+            document.getElementById('trades-per-hour').textContent = data.tradesPerHour;
+            document.getElementById('profit-per-hour').textContent = data.profitPerHour + ' ETH';
+            document.getElementById('arb-detected').textContent = data.arbDetected;
+            document.getElementById('arb-executed').textContent = data.arbExecuted;
+            document.getElementById('execution-rate').textContent = data.executionRate + '%';
+            document.getElementById('active-bots').textContent = data.activeBots;
+            document.getElementById('uptime').textContent = data.uptime + '%';
+            document.getElementById('total-transferred').textContent = data.totalTransferred + ' ETH';
+            document.getElementById('mev-attacks').textContent = data.mevAttacks;
+            document.getElementById('defended').textContent = data.defended;
+            document.getElementById('latency').textContent = data.latency + 'ms';
+            document.getElementById('success-rate').textContent = data.successRate + '%';
+            document.getElementById('gas-efficiency').textContent = '6.8:1';
+            document.getElementById('stealth-score').textContent = data.stealthScore + '%';
+            document.getElementById('detection-risk').textContent = data.detectionRisk + '%';
+            document.getElementById('tx-camouflage').textContent = data.txCamouflage + '%';
+            document.getElementById('front-run-avoided').textContent = data.frontRunAvoided;
+            document.getElementById('slippage-saved').textContent = data.slippageSaved + ' ETH';
+            document.getElementById('gas-obfuscation').textContent = data.gasObfuscation + '%';
+            document.getElementById('mempool-dwell').textContent = data.mempoolDwell + 'ms';
+            document.getElementById('chain-hopping').textContent = data.chainHopping;
+            document.getElementById('chain-eth').textContent = data.chainEth + '%';
+            document.getElementById('chain-arb').textContent = data.chainArb + '%';
+            document.getElementById('chain-poly').textContent = data.chainPoly + '%';
+            document.getElementById('chain-sol').textContent = data.chainSol + '%';
+            document.getElementById('chain-base').textContent = data.chainBase + '%';
+            document.getElementById('chain-avax').textContent = data.chainAvax + '%';
+
+            // Flash effect
+            const cards = document.querySelectorAll('.metric-card');
+            cards.forEach(card => {
+                card.classList.add('flash');
+                setTimeout(() => card.classList.remove('flash'), 500);
+            });
+        }
+
+        setInterval(updateMetrics, 3000);
+        updateMetrics();
+    </script>
+</body>
+</html>

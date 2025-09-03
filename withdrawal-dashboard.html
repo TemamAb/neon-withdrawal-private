@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Profit Engine - Withdrawal Dashboard</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <style>
+        :root {
+            --neon-primary: #0ff0fc;
+            --neon-secondary: #4dffcb;
+            --neon-accent: #bd00ff;
+            --dark-bg: #0a0e17;
+            --dark-card: #131a29;
+            --text-light: #ffffff;
+            --text-muted: #8c9db5;
+            --danger: #ff4d7a;
+            --success: #00ff9d;
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #0d1525 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(76, 157, 181, 0.2);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--neon-primary);
+            text-shadow: 0 0 10px rgba(15, 240, 252, 0.5);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--neon-primary) 0%, var(--neon-secondary) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            main {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background: var(--dark-card);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--neon-secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            color: var(--neon-primary);
+        }
+
+        .wallet-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .wallet-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallet-btn:hover {
+            background: rgba(15, 240, 252, 0.1);
+            border-color: var(--neon-primary);
+            transform: translateY(-2px);
+        }
+
+        .wallet-btn.connecting::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(15, 240, 252, 0.2), transparent);
+            animation: connectingAnimation 1.5s infinite;
+        }
+
+        @keyframes connectingAnimation {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .wallet-btn.connected {
+            background: rgba(0, 255, 157, 0.1);
+            border-color: var(--success);
+        }
+
+        .wallet-icon {
+            font-size: 1.8rem;
+        }
+
+        .wallet-name {
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--neon-primary);
+            box-shadow: 0 0 0 2px rgba(15, 240, 252, 0.2);
+        }
+
+        .account-info {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            word-break: break-all;
+        }
+
+        .account-name {
+            font-weight: 600;
+            color: var(--neon-secondary);
+        }
+
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-primary) 0%, var(--neon-secondary) 100%);
+            color: var(--dark-bg);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 15px rgba(15, 240, 252, 0.5);
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #0ed8e0 0%, #3debb8 100%);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            background: linear-gradient(135deg, #0a9fa6 0%, #29b893 100%);
+        }
+
+        .transaction-status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            font-size: 0.9rem;
+        }
+
+        .success {
+            color: var(--success);
+            border: 1px solid rgba(0, 255, 157, 0.3);
+        }
+
+        .error {
+            color: var(--danger);
+            border: 1px solid rgba(255, 77, 122, 0.3);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--neon-primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .network-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+        
+        .destination-address {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            word-break: break-all;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--neon-secondary);
+        }
+        
+        .simulation-notice {
+            text-align: center;
+            padding: 10px;
+            margin: 20px 0;
+            background: rgba(189, 0, 255, 0.1);
+            border: 1px solid var(--neon-accent);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .balance-info {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .balance-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .balance-amount {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--neon-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .refresh-btn {
+            background: none;
+            border: none;
+            color: var(--neon-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .refresh-btn:hover {
+            color: var(--neon-primary);
+        }
+        
+        .last-updated {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 600px) {
+            .logo {
+                font-size: 1.4rem;
+            }
+            
+            .wallet-options {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            }
+            
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .status-indicator {
+                margin-top: 15px;
+            }
+            
+            .balance-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">N</div>
+                <span>Neon Profit Engine</span>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot" id="connection-status"></div>
+                <span id="status-text">Connected to metamask</span>
+            </div>
+        </header>
+        
+        <div class="simulation-notice">
+            🔥 <strong>SIMULATION MODE</strong> - This is a UI demonstration. Actual blockchain integration would require Web3 libraries.
+        </div>
+
+        <main>
+            <section class="card">
+                <h2 class="card-title">
+                    <span class="card-icon">🔗</span>
+                    Wallet Connection
+                </h2>
+                
+                <div class="wallet-options">
+                    <div class="wallet-btn connected" data-wallet="metamask" id="metamask-btn">
+                        <span class="wallet-icon">🦊</span>
+                        <span class="wallet-name">MetaMask</span>
+                    </div>
+                    <div class="wallet-btn" data-wallet="walletconnect" id="walletconnect-btn">
+                        <span class="wallet-icon">🔌</span>
+                        <span class="wallet-name">WalletConnect</span>
+                    </div>
+                    <div class="wallet-btn" data-wallet="coinbase" id="coinbase-btn">
+                        <span class="wallet-icon">💰</span>
+                        <span class="wallet-name">Coinbase</span>
+                    </div>
+                    <div class="wallet-btn" data-wallet="ledger" id="ledger-btn">
+                        <span class="wallet-icon">📟</span>
+                        <span class="wallet-name">Ledger</span>
+                    </div>
+                    <div class="wallet-btn" data-wallet="phantom" id="phantom-btn">
+                        <span class="wallet-icon">👻</span>
+                        <span class="wallet-name">Phantom</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="account-select">Select Account:</label>
+                    <select id="account-select">
+                        <option value="0">Account 1 (0x742d...f44e)</option>
+                        <option value="1" selected>Account 2 (0x5fB2...C2A3)</option>
+                        <option value="2">Savings Account (0x99f6...C123)</option>
+                        <option value="3">Trading Account (0x45cA...1234)</option>
+                    </select>
+                </div>
+
+                <div class="account-info" id="account-info">
+                    <div>Account: <span class="account-name" id="selected-account-name">Account 2</span></div>
+                    <div>Address: <span id="selected-account-address">0x5fB2e2B61aB9f6D28E71aB097bB5EA63194FC2A3</span></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">
+                    <span class="card-icon">💸</span>
+                    Withdrawal Form
+                </h2>
+                
+                <div class="balance-info">
+                    <div>
+                        <div class="balance-label">Total Balance (Available for Withdrawal)</div>
+                        <div class="balance-amount">
+                            <span id="balance-amount">3.4218</span>
+                            <span>ETH</span>
+                        </div>
+                        <div class="last-updated" id="balance-updated">Last updated: Just now</div>
+                    </div>
+                    <button class="refresh-btn" id="refresh-balance" title="Refresh balance">
+                        🔄
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="amount">Amount (ETH):</label>
+                    <input type="number" id="amount" placeholder="0.0" min="0" step="0.001" value="0.5">
+                </div>
+                
+                <div class="form-group">
+                    <label>Destination Address:</label>
+                    <div class="destination-address" id="destination-address">
+                        0x5fB2e2B61aB9f6D28E71aB097bB5EA63194FC2A3
+                    </div>
+                </div>
+
+                <button id="withdraw-btn" class="btn btn-primary">
+                    Withdraw Funds
+                </button>
+
+                <div id="transaction-status" class="transaction-status" style="display: none;"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Neon Profit Engine © 2023 | Secure Withdrawal Dashboard</p>
+            <div class="network-info">
+                <span>Network:</span>
+                <span id="network-name">Ethereum Mainnet</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const connectionStatus = document.getElementById('connection-status');
+        const statusText = document.getElementById('status-text');
+        const accountSelect = document.getElementById('account-select');
+        const accountInfo = document.getElementById('account-info');
+        const selectedAccountName = document.getElementById('selected-account-name');
+        const selectedAccountAddress = document.getElementById('selected-account-address');
+        const destinationAddress = document.getElementById('destination-address');
+        const amountInput = document.getElementById('amount');
+        const withdrawBtn = document.getElementById('withdraw-btn');
+        const transactionStatus = document.getElementById('transaction-status');
+        const walletButtons = document.querySelectorAll('.wallet-btn');
+        const balanceAmount = document.getElementById('balance-amount');
+        const refreshBalanceBtn = document.getElementById('refresh-balance');
+        const balanceUpdated = document.getElementById('balance-updated');
+        const networkName = document.getElementById('network-name');
+
+        // State
+        let connectedWallet = 'metamask';
+        let accounts = [
+            { name: 'Account 1', address: '0x742d35Cc6634C0532925a3b844Bc454e4438f44e' },
+            { name: 'Account 2', address: '0x5fB2e2B61aB9f6D28E71aB097bB5EA63194FC2A3' },
+            { name: 'Savings Account', address: '0x99f6d2B61aB9f6D28E71aB097bB5EA63194FC123' },
+            { name: 'Trading Account', address: '0x45cA35Cc6634C0532925a3b844Bc454e44381234' }
+        ];
+        let selectedAccount = accounts[1];
+        let isConnecting = false;
+        let currentBalance = 3.4218;
+        let balanceInterval;
+
+        // Initialize the page
+        function initPage() {
+            connectionStatus.classList.add('connected');
+            updateDestinationAddress(selectedAccount.address);
+            
+            // Set up event listeners
+            walletButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    if (isConnecting) return;
+                    const walletType = button.dataset.wallet;
+                    connectWallet(walletType, button);
+                });
+            });
+
+            accountSelect.addEventListener('change', (e) => {
+                const accountIndex = e.target.value;
+                if (accountIndex && accounts[accountIndex]) {
+                    selectedAccount = accounts[accountIndex];
+                    updateAccountInfo(selectedAccount);
+                    updateDestinationAddress(selectedAccount.address);
+                    simulateBalanceUpdate();
+                }
+            });
+
+            withdrawBtn.addEventListener('click', initiateWithdrawal);
+            
+            refreshBalanceBtn.addEventListener('click', simulateBalanceUpdate);
+            
+            // Set max amount when balance is clicked
+            balanceAmount.addEventListener('click', setMaxAmount);
+            
+            // Start balance refresh interval (simulating blockchain updates)
+            startBalanceInterval();
+        }
+
+        // Function to update destination address display
+        function updateDestinationAddress(address) {
+            destinationAddress.textContent = address;
+        }
+
+        // Function to update account info
+        function updateAccountInfo(account) {
+            selectedAccountName.textContent = account.name;
+            selectedAccountAddress.textContent = account.address;
+        }
+
+        // Start balance refresh interval
+        function startBalanceInterval() {
+            // Clear any existing interval
+            if (balanceInterval) clearInterval(balanceInterval);
+            
+            // Set up new interval to simulate blockchain updates
+            balanceInterval = setInterval(simulateBalanceUpdate, 15000); // 15 seconds
+            
+            // Initial update
+            simulateBalanceUpdate();
+        }
+
+        // Simulate balance update (as if fetching from blockchain)
+        async function simulateBalanceUpdate() {
+            refreshBalanceBtn.innerHTML = '<span class="loading"></span>';
+            
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 800));
+            
+            // Simulate slight balance change (like real blockchain fluctuations)
+            const randomChange = (Math.random() * 0.03 - 0.015);
+            currentBalance = Math.max(0, currentBalance + randomChange);
+            
+            // Update display
+            balanceAmount.textContent = currentBalance.toFixed(4);
+            refreshBalanceBtn.innerHTML = '🔄';
+            
+            // Update timestamp
+            const now = new Date();
+            balanceUpdated.textContent = `Last updated: ${now.toLocaleTimeString()}`;
+        }
+
+        // Set max amount when balance is clicked
+        function setMaxAmount() {
+            amountInput.value = currentBalance.toFixed(4);
+            amountInput.dispatchEvent(new Event('input'));
+        }
+
+        // Wallet connection function
+        async function connectWallet(walletType, buttonElement) {
+            try {
+                isConnecting = true;
+                
+                // Show connecting state on the button
+                buttonElement.classList.add('connecting');
+                
+                // Show connecting state globally
+                setConnectionStatus('connecting', `Connecting to ${walletType}...`);
+                
+                // In a real implementation, this would be the actual wallet connection logic
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                simulateWalletConnection(walletType, accounts, buttonElement);
+                
+            } catch (error) {
+                setConnectionStatus('error', 'Connection failed');
+                showTransactionStatus(`Error: ${error.message}`, 'error');
+                buttonElement.classList.remove('connecting');
+                isConnecting = false;
+            }
+        }
+
+        function simulateWalletConnection(walletType, walletAccounts, buttonElement) {
+            connectedWallet = walletType;
+            accounts = walletAccounts;
+            
+            // Update button state
+            buttonElement.classList.remove('connecting');
+            buttonElement.classList.add('connected');
+            
+            // Reset other wallet buttons
+            walletButtons.forEach(btn => {
+                if (btn !== buttonElement) {
+                    btn.classList.remove('connected');
+                    btn.classList.remove('connecting');
+                }
+            });
+            
+            // Update UI
+            setConnectionStatus('connected', `Connected to ${walletType}`);
+            
+            // Simulate balance update
+            simulateBalanceUpdate();
+            
+            isConnecting = false;
+        }
+
+        async function initiateWithdrawal() {
+            const amount = parseFloat(amountInput.value);
+            
+            if (!amount || amount <= 0) {
+                showTransactionStatus('Please enter a valid amount', 'error');
+                return;
+            }
+            
+            if (amount > currentBalance) {
+                showTransactionStatus('Insufficient balance', 'error');
+                return;
+            }
+            
+            try {
+                // Show processing state
+                withdrawBtn.disabled = true;
+                withdrawBtn.innerHTML = '<span class="loading"></span> Processing...';
+                
+                // Simulate transaction processing
+                await new Promise(resolve => setTimeout(resolve, 3000));
+                
+                // Update balance
+                currentBalance -= amount;
+                balanceAmount.textContent = currentBalance.toFixed(4);
+                
+                // Update timestamp
+                const now = new Date();
+                balanceUpdated.textContent = `Last updated: ${now.toLocaleTimeString()}`;
+                
+                // Simulate successful transaction
+                showTransactionStatus(`Successfully withdrew ${amount} ETH to ${formatAddress(selectedAccount.address)}`, 'success');
+                
+                // Reset form
+                amountInput.value = '';
+                
+            } catch (error) {
+                showTransactionStatus(`Error: ${error.message}`, 'error');
+            } finally {
+                withdrawBtn.disabled = false;
+                withdrawBtn.textContent = 'Withdraw Funds';
+            }
+        }
+
+        function setConnectionStatus(status, message) {
+            statusText.textContent = message;
+            connectionStatus.className = 'status-dot';
+            
+            switch(status) {
+                case 'connected':
+                    connectionStatus.classList.add('connected');
+                    break;
+                case 'connecting':
+                    connectionStatus.style.background = 'orange';
+                    break;
+                case 'error':
+                    connectionStatus.style.background = 'var(--danger)';
+                    break;
+            }
+        }
+
+        function showTransactionStatus(message, type) {
+            transactionStatus.textContent = message;
+            transactionStatus.className = `transaction-status ${type}`;
+            transactionStatus.style.display = 'block';
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                transactionStatus.style.display = 'none';
+            }, 5000);
+        }
+
+        function formatAddress(address) {
+            return `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+        }
+
+        // Initialize the page
+        initPage();
+    </script>
+
+<script type="module">
+  // Import the real blockchain module
+  import { BlockchainService } from './blockchain.js';
+  
+  // Replace simulation functions with real ones
+  window.realBlockchainService = new BlockchainService();
+  
+  // Override simulation functions
+  async function getRealBalance() {
+    return await window.realBlockchainService.getLiveBalance();
+  }
+  
+  async function performRealWithdrawal(amount, address) {
+    const provider = new ethers.providers.Web3Provider(window.ethereum);
+    const signer = provider.getSigner();
+    return await window.realBlockchainService.withdrawProfit(signer, amount, address);
+  }
+</script>
+</body>
+</html>

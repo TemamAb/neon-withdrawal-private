@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Secure Withdrawal Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@walletconnect/ethereum-provider/dist/umd/index.min.js"></script>
+<style>
+body{font-family:sans-serif;padding:2rem;background:#f3f3f3}
+input, select, button{margin:.5rem 0;padding:.5rem;width:100%}
+.container{max-width:400px;margin:auto;background:#fff;padding:2rem;border-radius:8px;box-shadow:0 0 8px #ccc}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Secure Withdrawal Portal</h2>
+<label>Wallet:</label>
+<select id="walletSelect">
+  <option value="metamask">MetaMask</option>
+  <option value="walletconnect">WalletConnect</option>
+</select>
+<label>Network:</label>
+<select id="networkSelect">
+  <option value="1">Ethereum</option>
+  <option value="42161">Arbitrum</option>
+</select>
+<button id="connectBtn">Connect Wallet</button>
+<div id="accountsDiv" style="display:none;">
+  <label>Account handler:</label>
+  <select id="accountSelect"></select>
+  <label>Amount (ETH):</label>
+  <input id="amountInput" type="number" step="0.0001" value="0">
+  <button id="withdrawBtn">Sign & Withdraw</button>
+</div>
+<div id="status"></div>
+<script>
+let provider, signer, accounts;
+const connectBtn = document.getElementById('connectBtn');
+const walletSelect = document.getElementById('walletSelect');
+const networkSelect = document.getElementById('networkSelect');
+const accountsDiv = document.getElementById('accountsDiv');
+const accountSelect = document.getElementById('accountSelect');
+const amountInput = document.getElementById('amountInput');
+const withdrawBtn = document.getElementById('withdrawBtn');
+const statusDiv = document.getElementById('status');
+
+connectBtn.onclick = async ()=>{
+  const wallet = walletSelect.value;
+  const chainId = parseInt(networkSelect.value);
+  if(wallet==='metamask'){
+    if(!window.ethereum){alert('MetaMask not found');return;}
+    provider = new ethers.BrowserProvider(window.ethereum);
+    await provider.send("eth_requestAccounts", []);
+  }else{
+    provider = new WalletConnectProvider.default({
+      projectId: 'REPLACE_WITH_YOUR_PROJECT_ID',
+      chains:[chainId],
+      showQrModal:true
+    });
+    await provider.enable();
+    provider = new ethers.BrowserProvider(provider);
+  }
+  signer = await provider.getSigner();
+  accounts = await provider.listAccounts();
+  accountSelect.innerHTML='';
+  accounts.forEach(a=>{let opt=document.createElement('option');opt.value=a;opt.innerText=a;accountSelect.appendChild(opt)});
+  accountsDiv.style.display='block';
+  statusDiv.innerText = 'Wallet connected';
+};
+
+withdrawBtn.onclick = async ()=>{
+  try{
+    const from = accountSelect.value;
+    const amount = amountInput.value;
+    const chainId = parseInt(networkSelect.value);
+    statusDiv.innerText='Requesting server typedData...';
+    const initResp = await fetch('/api/withdraw/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from,amount,chainId})});
+    const typedData = await initResp.json();
+    statusDiv.innerText='Signing typedData...';
+    const signature = await signer._signTypedData(typedData.domain, typedData.types, typedData.message);
+    statusDiv.innerText='Submitting withdrawal...';
+    const submitResp = await fetch('/api/withdraw/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typedData,signature,from,amount,chainId})});
+    const result = await submitResp.json();
+    if(result.ok){statusDiv.innerText='Withdrawal accepted! to '+result.to+' amount '+result.amount}
+    else{statusDiv.innerText='Error: '+JSON.stringify(result)}
+  }catch(e){statusDiv.innerText='Error: '+e.message;console.error(e);}
+};
+</script>
+</div>
+</body>
+</html>
