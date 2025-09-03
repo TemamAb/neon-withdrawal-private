@@ -1,0 +1,16 @@
+name: neon-withdrawal-dashboard
+services:
+- name: web
+  source_dir: /
+  github:
+    repo: your-username/neon-withdrawal-dashboard
+    branch: main
+  run_command: node dashboard-server.js
+  environment_slug: node-js
+  instance_size_slug: basic-xxs
+  instance_count: 1
+  routes:
+  - path: /
+  envs:
+  - key: NODE_ENV
+    value: production

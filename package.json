@@ -1,28 +1,18 @@
 {
-  "name": "neon-profit-engine",
+  "name": "neon-withdrawal-dashboard",
   "version": "1.0.0",
-  "description": "Withdrawal dashboard for Neon Profit Engine with real-time blockchain integration",
-  "main": "withdrawal-dashboard.html",
+  "description": "Neon Profit Engine Withdrawal System",
+  "main": "dashboard-server.js",
   "scripts": {
-    "start": "npx serve -p 3000",
-    "install-deps": "npm install ethers dotenv",
-    "setup": "cp .env.example .env && echo 'Please edit .env file with your actual API keys'"
+    "start": "node dashboard-server.js",
+    "dev": "node dashboard-server.js"
   },
   "dependencies": {
-    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
     "ethers": "^5.7.2",
-    "express": "^5.1.0"
+    "dotenv": "^16.0.3"
   },
-  "devDependencies": {
-    "serve": "^14.2.0"
-  },
-  "keywords": [
-    "blockchain",
-    "ethereum",
-    "withdrawal",
-    "dashboard",
-    "crypto"
-  ],
-  "author": "Neon Profit Engine Team",
-  "license": "MIT"
+  "engines": {
+    "node": "18.x"
+  }
 }
